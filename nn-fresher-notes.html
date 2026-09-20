@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neural Networks — Complete Beginner Notes</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--ink:#1a1a1a;--sub:#5a5a5a;--line:#e5e2da;--accent:#8a4b2f;--accent2:#2f5d50;--tag:#f1ede4;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16140f;--card:#211e18;--ink:#f0ede4;--sub:#b8b2a4;--line:#3a362c;--accent:#e2a074;--accent2:#7fbfa8;--tag:#2c2820;}}
+:root[data-theme="dark"]{--bg:#16140f;--card:#211e18;--ink:#f0ede4;--sub:#b8b2a4;--line:#3a362c;--accent:#e2a074;--accent2:#7fbfa8;--tag:#2c2820;}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);margin:0;font-family:Georgia,'Times New Roman',serif;line-height:1.65;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+header{max-width:820px;margin:0 auto;padding:2rem 1.2rem 0.5rem}
+header h1{font-size:1.8rem;margin:0 0 .3rem}
+header p{font-family:Helvetica,Arial,sans-serif;color:var(--sub);font-size:.9rem}
+main{max-width:820px;margin:0 auto;padding:0 1.2rem 3rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.4rem 1.5rem;margin:1.2rem 0}
+h2{color:var(--accent);font-size:1.3rem;margin-top:0;border-bottom:2px solid var(--line);padding-bottom:.4rem}
+h3{color:var(--accent2);font-size:1.05rem;font-family:Helvetica,Arial,sans-serif}
+.analogy{background:var(--tag);border-radius:8px;padding:.8rem 1rem;font-family:Helvetica,Arial,sans-serif;font-size:.92rem;margin:.8rem 0}
+.analogy b{color:var(--accent)}
+.diagram{text-align:center;margin:1.2rem 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto}
+.caption{font-family:Helvetica,Arial,sans-serif;font-size:.8rem;color:var(--sub);text-align:center;margin-top:.3rem}
+.formula{background:var(--tag);border-radius:6px;padding:.6rem 1rem;font-family:'Courier New',monospace;font-size:.95rem;margin:.6rem 0;overflow-x:auto}
+.checkq{font-family:Helvetica,Arial,sans-serif;font-size:.85rem;background:var(--tag);border-left:3px solid var(--accent);padding:.6rem .9rem;margin-top:1rem;border-radius:0 6px 6px 0}
+svg text{fill:var(--ink)}
+svg .lbl{fill:var(--sub);font-family:Helvetica,Arial,sans-serif;font-size:11px}
+svg .grad-line{stroke:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+<h1>Neural Networks — Complete Beginner Notes</h1>
+<p>Based on 3Blue1Brown's 4-part series, expanded with full explanations, analogies, and diagrams for someone seeing this for the first time.</p>
+</header>
+<main>
+
+<section>
+<h2>1. What is a neuron, really?</h2>
+<p>Forget "brain cells" for a moment. In a neural network, a <b>neuron is just a box holding one number</b>, called its <b>activation</b>. That number is usually between 0 and 1, where 0 means "completely off" and 1 means "fully on." Nothing more mystical than that.</p>
+
+<div class="analogy"><b>Analogy:</b> think of each neuron as a dimmer switch on a light bulb. It's not just on/off — it can glow at any brightness between 0% and 100%. A neural network is just a huge grid of these dimmer switches, wired to each other.</div>
+
+<h3>The digit-recognition example</h3>
+<p>3Blue1Brown uses the classic example: recognizing a handwritten digit (0–9) from a 28×28 pixel image.</p>
+<ul>
+<li><b>Input layer:</b> 784 neurons (28×28 = 784 pixels). Each neuron's activation = that pixel's brightness.</li>
+<li><b>Output layer:</b> 10 neurons, one for each digit 0–9. Whichever glows brightest is the network's guess.</li>
+<li><b>Hidden layers:</b> one or more layers in between, doing the actual "thinking."</li>
+</ul>
+
+<div class="diagram">
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<g stroke="#8a4b2f" stroke-width="1" opacity="0.35">
+<line x1="70" y1="40" x2="230" y2="60"/><line x1="70" y1="40" x2="230" y2="110"/><line x1="70" y1="40" x2="230" y2="160"/><line x1="70" y1="40" x2="230" y2="210"/>
+<line x1="70" y1="100" x2="230" y2="60"/><line x1="70" y1="100" x2="230" y2="110"/><line x1="70" y1="100" x2="230" y2="160"/><line x1="70" y1="100" x2="230" y2="210"/>
+<line x1="70" y1="160" x2="230" y2="60"/><line x1="70" y1="160" x2="230" y2="110"/><line x1="70" y1="160" x2="230" y2="160"/><line x1="70" y1="160" x2="230" y2="210"/>
+<line x1="70" y1="220" x2="230" y2="60"/><line x1="70" y1="220" x2="230" y2="110"/><line x1="70" y1="220" x2="230" y2="160"/><line x1="70" y1="220" x2="230" y2="210"/>
+<line x1="230" y1="60" x2="400" y2="60"/><line x1="230" y1="60" x2="400" y2="110"/><line x1="230" y1="60" x2="400" y2="160"/><line x1="230" y1="60" x2="400" y2="210"/>
+<line x1="230" y1="110" x2="400" y2="60"/><line x1="230" y1="110" x2="400" y2="110"/><line x1="230" y1="110" x2="400" y2="160"/><line x1="230" y1="110" x2="400" y2="210"/>
+<line x1="230" y1="160" x2="400" y2="60"/><line x1="230" y1="160" x2="400" y2="110"/><line x1="230" y1="160" x2="400" y2="160"/><line x1="230" y1="160" x2="400" y2="210"/>
+<line x1="230" y1="210" x2="400" y2="60"/><line x1="230" y1="210" x2="400" y2="110"/><line x1="230" y1="210" x2="400" y2="160"/><line x1="230" y1="210" x2="400" y2="210"/>
+<line x1="400" y1="60" x2="560" y2="90"/><line x1="400" y1="60" x2="560" y2="140"/><line x1="400" y1="60" x2="560" y2="190"/>
+<line x1="400" y1="110" x2="560" y2="90"/><line x1="400" y1="110" x2="560" y2="140"/><line x1="400" y1="110" x2="560" y2="190"/>
+<line x1="400" y1="160" x2="560" y2="90"/><line x1="400" y1="160" x2="560" y2="140"/><line x1="400" y1="160" x2="560" y2="190"/>
+<line x1="400" y1="210" x2="560" y2="90"/><line x1="400" y1="210" x2="560" y2="140"/><line x1="400" y1="210" x2="560" y2="190"/>
+</g>
+<g fill="#e2a074" stroke="#8a4b2f" stroke-width="1.5">
+<circle cx="70" cy="40" r="14"/><circle cx="70" cy="100" r="14"/><circle cx="70" cy="160" r="14"/><circle cx="70" cy="220" r="14"/>
+<circle cx="230" cy="60" r="14"/><circle cx="230" cy="110" r="14"/><circle cx="230" cy="160" r="14"/><circle cx="230" cy="210" r="14"/>
+<circle cx="400" cy="60" r="14"/><circle cx="400" cy="110" r="14"/><circle cx="400" cy="160" r="14"/><circle cx="400" cy="210" r="14"/>
+<circle cx="560" cy="90" r="14"/><circle cx="560" cy="140" r="14"/><circle cx="560" cy="190" r="14"/>
+</g>
+<text x="70" y="245" class="lbl" text-anchor="middle">Input (784)</text>
+<text x="230" y="245" class="lbl" text-anchor="middle">Hidden 1</text>
+<text x="400" y="245" class="lbl" text-anchor="middle">Hidden 2</text>
+<text x="560" y="230" class="lbl" text-anchor="middle">Output (10)</text>
+</svg>
+<div class="caption">Fig 1. Layers of neurons, fully connected. Every line is a weight.</div>
+</div>
+
+<h3>How one neuron's brightness gets computed</h3>
+<p>A neuron's activation is computed from EVERY neuron in the previous layer, using three ingredients:</p>
+<ol>
+<li><b>Weights</b> — one number per incoming connection, saying how much that connection matters. Positive weight = "excites" this neuron; negative = "suppresses" it.</li>
+<li><b>Bias</b> — one extra number per neuron, saying how easily it turns on regardless of input. Think of it as how stubborn or eager the dimmer switch is.</li>
+<li><b>Activation function</b> — squashes the raw number into a clean 0–1 range so it behaves like a "brightness."</li>
+</ol>
+
+<div class="formula">z = (w1×a1 + w2×a2 + ... + wn×an) + bias
+activation = σ(z)   ← sigmoid squashing function</div>
+
+<div class="diagram">
+<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+<path d="M20,180 Q80,180 120,100 Q160,20 280,20" fill="none" stroke="#2f5d50" stroke-width="2.5"/>
+<line x1="20" y1="180" x2="280" y2="180" stroke="#e5e2da"/>
+<line x1="150" y1="180" x2="150" y2="20" stroke="#e5e2da"/>
+<text x="150" y="15" class="lbl" text-anchor="middle">σ(z)</text>
+<text x="285" y="195" class="lbl">z</text>
+<text x="150" y="105" class="lbl" text-anchor="middle" fill="#2f5d50">1 / (1 + e⁻ᶻ)</text>
+</svg>
+<div class="caption">Fig 2. The sigmoid curve — squashes any number into (0,1). Very negative z → near 0. Very positive z → near 1.</div>
+</div>
+
+<div class="analogy"><b>Why squash at all?</b> Without squashing, activations could explode to huge numbers as they pass through many layers, making the network unstable and impossible to compare consistently. Squashing keeps every neuron's output in a predictable, comparable range. (Note: modern networks often use ReLU instead of sigmoid, which is faster to train — but sigmoid is the clearest one to learn the concept with first.)</div>
+
+<h3>Why layers, and the important honest caveat</h3>
+<p>The hope is that hidden layers might learn a hierarchy: early layers detect small pieces like edges, later layers combine them into loops and curves, and the final layer combines those into full digit shapes. This is intuitive and appealing — <b>but 3Blue1Brown is explicit that this is NOT usually what really happens</b> inside a trained network. The actual learned weights are messy and don't cleanly correspond to human-recognizable features. Don't walk away thinking a network "understands" a 7 the way you do — it just found numbers that happen to work.</p>
+
+<h3>What "learning" actually means here</h3>
+<p>A small network like 784→16→16→10 already has roughly <b>13,000 weights and biases</b>. "Learning" means searching for good values for every single one of these numbers so that, on average, the network's guesses match reality. How do we search through 13,000 numbers intelligently? That's the next section.</p>
+
+<div class="checkq">Check yourself: can you explain, without looking back, what three ingredients combine to produce one neuron's activation, and why we squash the result?</div>
+</section>
+
+<section>
+<h2>2. Gradient Descent — how the network actually learns</h2>
+
+<h3>Step 1: measuring "how wrong" — the cost function</h3>
+<p>For a single training example (one image + its correct label), define a <b>cost</b>:</p>
+<div class="formula">C = (output₀ − desired₀)² + (output₁ − desired₁)² + ... + (output₉ − desired₉)²</div>
+<p>If the network is confident and correct, cost is near 0. If it's confidently wrong, cost is large. Average this over <b>every training example</b> you have (could be thousands) to get one single number representing "how bad is the network overall right now."</p>
+
+<div class="analogy"><b>Analogy:</b> imagine the cost function as your GPA in reverse — instead of grades, it's a single "badness score" across every homework you've ever done. You want to make choices (weights/biases) that push this score toward zero.</div>
+
+<h3>Step 2: picturing the cost as a landscape</h3>
+<p>Now here's the mental leap: imagine the cost function's input isn't the image — it's <b>every single weight and bias in the network</b> (thousands of numbers), and its output is that one badness score. This creates an impossibly high-dimensional "landscape," but the intuition is identical to a simple 2D hill.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+<path d="M10,40 Q100,180 200,120 Q300,60 390,150" fill="none" stroke="#8a4b2f" stroke-width="2.5"/>
+<circle cx="60" cy="95" r="8" fill="#e2a074" stroke="#8a4b2f"/>
+<line x1="60" y1="95" x2="90" y2="130" stroke="#2f5d50" stroke-width="2" marker-end="url(#arrow)"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2f5d50"/></marker></defs>
+<text x="60" y="80" class="lbl" text-anchor="middle">start (random)</text>
+<text x="200" y="150" class="lbl" text-anchor="middle">local minimum</text>
+<text x="320" y="70" class="lbl" text-anchor="middle">true minimum?</text>
+</svg>
+<div class="caption">Fig 3. Gradient descent: repeatedly step downhill. Might land in a "good enough" valley (local minimum) rather than the deepest possible one.</div>
+</div>
+
+<h3>Step 3: the gradient tells you which way is "downhill"</h3>
+<p>In calculus, the <b>gradient</b> of a function is a vector that points in the direction of <b>steepest increase</b>. So the <b>negative</b> gradient points toward the steepest <b>decrease</b> — exactly the direction we want to nudge our weights and biases to reduce cost.</p>
+
+<div class="formula">step = −(learning rate) × gradient
+new_weights = old_weights + step</div>
+
+<p>Take a small step in that direction, recompute the gradient at the new position (the landscape shape changes as you move), step again, repeat thousands of times. This iterative process is <b>gradient descent</b>.</p>
+
+<div class="analogy"><b>Why small steps matter:</b> if you take huge steps, you can overshoot the valley and bounce around forever, or even end up somewhere worse. If steps are tiny, learning takes forever. A good gradient-descent setup naturally takes smaller steps as it approaches a minimum, because the slope itself gets shallower there — like a ball naturally slowing down as a hill flattens out.</div>
+
+<h3>What the gradient's individual numbers actually mean</h3>
+<p>The gradient isn't just a compass direction — it's a long list of numbers, one per weight/bias. Each number's <b>size</b> tells you how much that particular weight matters right now. A weight with a large gradient component has a big effect on cost if nudged; a weight with a near-zero component barely matters at this moment. So gradient descent isn't just "which way," it's "which knobs matter most, right now."</p>
+
+<h3>Stochastic gradient descent (the practical shortcut)</h3>
+<p>Computing the exact gradient using literally every training example before taking even one step would be extremely slow with large datasets. Instead:</p>
+<ol>
+<li>Shuffle all training data randomly.</li>
+<li>Split it into small groups called <b>mini-batches</b> (e.g., 32 or 100 examples at a time).</li>
+<li>Compute an approximate gradient using just one mini-batch, take a step.</li>
+<li>Move to the next mini-batch, repeat.</li>
+</ol>
+<div class="analogy">This is described as a "drunk man stumbling quickly downhill" rather than a careful surveyor calculating the exact steepest path every single time. It's noisier step-to-step, but MUCH faster overall, and works well in practice.</div>
+
+<h3>Naming the punchline</h3>
+<p><b>"Learning," precisely defined, is nothing but minimizing a cost function via gradient descent.</b> Everything else — architecture, activation functions, data quality — exists to make this minimization meaningful and effective. The only missing piece: how do we actually COMPUTE this gradient efficiently for a network with thousands of parameters? That's backpropagation — Videos 3 and 4.</p>
+
+<div class="checkq">Check yourself: why does the direction of steepest DEcrease equal the NEGATIVE of the gradient, and what does a large vs. small component in the gradient vector tell you about a specific weight?</div>
+</section>
+
+<section>
+<h2>3. What Is Backpropagation Really Doing? (Intuition)</h2>
+
+<h3>The setup: one training example, one output neuron</h3>
+<p>Say we're looking at a training image of the digit "2," but the network currently outputs low activation (like 0.2) on the "2" neuron and higher activations elsewhere. We want to know: <b>how should things change to push that "2" neuron's activation up?</b></p>
+
+<p>Recall: `activation = σ(Σ(w × a_prev) + bias)`. There are exactly three types of levers here:</p>
+
+<div class="diagram">
+<svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg">
+<circle cx="420" cy="110" r="22" fill="#e2a074" stroke="#8a4b2f" stroke-width="2"/>
+<text x="420" y="115" text-anchor="middle" font-size="12" font-weight="bold">"2"</text>
+<circle cx="120" cy="40" r="16" fill="#f1ede4" stroke="#8a4b2f"/>
+<circle cx="120" cy="110" r="16" fill="#f1ede4" stroke="#8a4b2f"/>
+<circle cx="120" cy="180" r="16" fill="#f1ede4" stroke="#8a4b2f"/>
+<line x1="136" y1="40" x2="400" y2="100" stroke="#8a4b2f" stroke-width="2"/>
+<line x1="136" y1="110" x2="400" y2="110" stroke="#8a4b2f" stroke-width="2"/>
+<line x1="136" y1="180" x2="400" y2="120" stroke="#8a4b2f" stroke-width="2"/>
+<text x="120" y="15" class="lbl" text-anchor="middle">prev layer</text>
+<text x="250" y="50" class="lbl">↑ increase weight (if a_prev high)</text>
+<text x="250" y="150" class="lbl">↑ increase a_prev (if weight positive)</text>
+<text x="420" y="150" class="lbl" text-anchor="middle">↑ increase bias</text>
+</svg>
+<div class="caption">Fig 4. Three levers to increase one neuron's activation: bias, weights, or previous-layer activations.</div>
+</div>
+
+<ol>
+<li><b>Increase the bias</b> — most direct lever, affects this neuron alone.</li>
+<li><b>Increase the weights</b> — but not all equally. Weights connected to previous neurons that are ALREADY highly active matter more, because the weight gets multiplied by that activation. This is often summarized with the phrase <b>"neurons that fire together, wire together"</b> — the strongest desired weight increases go to connections from already-active neurons.</li>
+<li><b>Change the previous layer's activations</b> — increase activations connected by positive weights, decrease those connected by negative weights, in proportion to weight size. We can't directly set previous activations (they're computed, not free parameters) — but this tells us what we'd WANT the previous layer to look like.</li>
+</ol>
+
+<h3>Combining "wishes" from every output neuron</h3>
+<p>This isn't just about the "2" neuron — every one of the 10 output neurons has its own opinion about how the previous layer should change, based on how wrong that particular neuron currently is. Add up all 10 sets of desired changes (weighted by how wrong each output is) into one combined "wish list" for the previous layer.</p>
+
+<h3>Recursing backward — this literally IS "backpropagation"</h3>
+<p>Now treat that previous layer's wish list the same way the output layer's error was treated: figure out how ITS weights, biases, and its own previous layer should change to satisfy its wish list. Keep repeating this, layer by layer, moving backward from output toward input.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 500 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="60" cy="50" r="16" fill="#f1ede4" stroke="#8a4b2f"/>
+<circle cx="200" cy="50" r="16" fill="#f1ede4" stroke="#8a4b2f"/>
+<circle cx="340" cy="50" r="16" fill="#f1ede4" stroke="#8a4b2f"/>
+<circle cx="460" cy="50" r="16" fill="#e2a074" stroke="#8a4b2f"/>
+<line x1="220" y1="35" x2="80" y2="35" stroke="#2f5d50" stroke-width="2" marker-end="url(#arrow2)"/>
+<line x1="360" y1="35" x2="220" y2="35" stroke="#2f5d50" stroke-width="2" marker-end="url(#arrow2)"/>
+<line x1="444" y1="35" x2="360" y2="35" stroke="#2f5d50" stroke-width="2" marker-end="url(#arrow2)"/>
+<defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2f5d50"/></marker></defs>
+<text x="250" y="15" class="lbl" text-anchor="middle" fill="#2f5d50">error/wish-list flows BACKWARD</text>
+<text x="460" y="80" class="lbl" text-anchor="middle">output (error known)</text>
+<text x="60" y="80" class="lbl" text-anchor="middle">input</text>
+</svg>
+<div class="caption">Fig 5. Backpropagation: desired-change information flows backward, layer by layer, from output to input.</div>
+</div>
+
+<h3>From one example to the full gradient</h3>
+<p>Do this entire process for EVERY training example in a batch, producing many desired-nudge vectors. Average them all together — that average is exactly the negative gradient described in Section 2. Backpropagation is simply the efficient algorithm for computing that average gradient without brute-force recomputing everything from scratch for every single weight.</p>
+
+<div class="checkq">Check yourself: explain in your own words why the "wish list" for the previous layer has to be a SUM of contributions from every output neuron, not just one.</div>
+</section>
+
+<section>
+<h2>4. Backpropagation Calculus (making it rigorous)</h2>
+
+<h3>The simplest possible case: one neuron per layer</h3>
+<p>To avoid messy notation, imagine a toy network with exactly ONE neuron per layer, chained together. For the very last neuron:</p>
+<div class="formula">z = w · a_prev + b        (weighted input, before squashing)
+a = σ(z)                  (activation, after squashing)
+C₀ = (a − y)²             (cost for this one example, y = desired output)</div>
+
+<div class="diagram">
+<svg viewBox="0 0 480 130" xmlns="http://www.w3.org/2000/svg">
+<circle cx="60" cy="65" r="20" fill="#f1ede4" stroke="#8a4b2f" stroke-width="2"/>
+<circle cx="230" cy="65" r="20" fill="#e2a074" stroke="#8a4b2f" stroke-width="2"/>
+<text x="60" y="70" text-anchor="middle" font-size="11">a_prev</text>
+<text x="230" y="70" text-anchor="middle" font-size="11">a</text>
+<line x1="80" y1="65" x2="210" y2="65" stroke="#8a4b2f" stroke-width="2" marker-end="url(#arrow3)"/>
+<text x="145" y="50" class="lbl" text-anchor="middle">w, b</text>
+<defs><marker id="arrow3" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a4b2f"/></marker></defs>
+<rect x="280" y="35" width="180" height="60" rx="6" fill="none" stroke="#2f5d50" stroke-width="1.5"/>
+<text x="370" y="60" text-anchor="middle" font-size="12" fill="#2f5d50">C₀ = (a − y)²</text>
+<text x="370" y="80" text-anchor="middle" font-size="11" fill="#5a5a5a">cost of this example</text>
+<line x1="250" y1="65" x2="280" y2="65" stroke="#2f5d50" stroke-width="2" marker-end="url(#arrow4)"/>
+<defs><marker id="arrow4" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2f5d50"/></marker></defs>
+</svg>
+<div class="caption">Fig 6. A tiny one-neuron-per-layer chain — simplest case to derive the chain rule on.</div>
+</div>
+
+<h3>Goal: find ∂C₀/∂w — "if I nudge w slightly, how much does cost change?"</h3>
+<p>This is a chain of dependencies: w affects z, z affects a, a affects C₀. The <b>chain rule</b> from calculus says you can compute the total sensitivity by multiplying each link's sensitivity together:</p>
+
+<div class="formula">∂C₀/∂w  =  (∂C₀/∂a)  ×  (∂a/∂z)  ×  (∂z/∂w)</div>
+
+<div class="diagram">
+<svg viewBox="0 0 480 90" xmlns="http://www.w3.org/2000/svg">
+<text x="40" y="45" font-size="16">w</text>
+<line x1="60" y1="40" x2="140" y2="40" stroke="#8a4b2f" stroke-width="2" marker-end="url(#a5)"/>
+<text x="100" y="30" class="lbl" text-anchor="middle">∂z/∂w</text>
+<text x="150" y="45" font-size="16">z</text>
+<line x1="170" y1="40" x2="250" y2="40" stroke="#8a4b2f" stroke-width="2" marker-end="url(#a5)"/>
+<text x="210" y="30" class="lbl" text-anchor="middle">∂a/∂z</text>
+<text x="260" y="45" font-size="16">a</text>
+<line x1="280" y1="40" x2="360" y2="40" stroke="#8a4b2f" stroke-width="2" marker-end="url(#a5)"/>
+<text x="320" y="30" class="lbl" text-anchor="middle">∂C₀/∂a</text>
+<text x="370" y="45" font-size="16">C₀</text>
+<defs><marker id="a5" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8a4b2f"/></marker></defs>
+</svg>
+<div class="caption">Fig 7. The chain of influence: w → z → a → C₀. Multiply the sensitivities along the chain.</div>
+</div>
+
+<h3>Computing each piece</h3>
+<ul>
+<li><code>∂C₀/∂a = 2(a − y)</code> — derivative of the squared-error cost.</li>
+<li><code>∂a/∂z = σ'(z)</code> — derivative of the sigmoid function itself (its own known formula).</li>
+<li><code>∂z/∂w = a_prev</code> — since z = w·a_prev + b, its slope with respect to w is just a_prev.</li>
+</ul>
+<p>Multiply all three together, and you get exactly how much a tiny nudge to this one weight would change the cost. Repeat this for every weight and bias in the network to build the full gradient vector used in gradient descent.</p>
+
+<h3>The bias and the "recursion" trick</h3>
+<div class="formula">∂z/∂b = 1   →   ∂C₀/∂b = (∂C₀/∂a) × (∂a/∂z) × 1
+∂z/∂a_prev = w   →   ∂C₀/∂a_prev = (∂C₀/∂a) × (∂a/∂z) × w</div>
+<p>This last one — <code>∂z/∂a_prev = w</code> — is the mathematically rigorous version of the "wish list" idea from Section 3. It tells you exactly how sensitive the cost is to the PREVIOUS layer's activation, which is precisely what lets you recurse backward one more layer, and then another, and another.</p>
+
+<h3>Scaling up to real layers (multiple neurons per layer)</h3>
+<p>With more than one neuron per layer, add subscripts: neuron k in one layer feeds into neuron j in the next. Since a single neuron k can influence MULTIPLE neurons j in the next layer, you must sum over all of them:</p>
+<div class="formula">∂C₀/∂a_k = Σⱼ (∂C₀/∂a_j) × (∂a_j/∂z_j) × w_jk</div>
+<p>This summation is the rigorous mathematical form of "combining wishes from every output neuron," from Section 3 — now you can see exactly why it's a SUM.</p>
+
+<h3>Why this is efficient (the whole point of backprop)</h3>
+<p>Notice that once you've computed the sensitivities for the last layer, computing the previous layer's sensitivities REUSES those numbers rather than starting over. This reuse, moving backward layer by layer, is exactly why backpropagation is computationally efficient compared to recalculating everything from scratch for every single one of the thousands of weights.</p>
+
+<div class="checkq">Check yourself: write out, from memory, the three-term chain rule for ∂C₀/∂w, and explain in one sentence why ∂z/∂a_prev is the term that lets backprop move backward through the network.</div>
+</section>
+
+<section>
+<h2>Quick-reference summary</h2>
+<ul>
+<li><b>Neuron</b> = a number (activation) between 0–1, computed from weighted sum of previous layer + bias, squashed by an activation function.</li>
+<li><b>Cost function</b> = a number measuring how wrong the network is; average it over all training data.</li>
+<li><b>Gradient descent</b> = repeatedly step in the negative-gradient direction to shrink the cost.</li>
+<li><b>Gradient's components</b> = relative importance of each weight/bias right now, not just direction.</li>
+<li><b>Backpropagation (intuition)</b> = for each training example, figure out desired nudges to weights/biases/previous-activations, combine "wishes" from every downstream neuron, recurse backward.</li>
+<li><b>Backpropagation (calculus)</b> = the chain rule, applied systematically: ∂C/∂w = ∂C/∂a × ∂a/∂z × ∂z/∂w, reusing computations backward through layers for efficiency.</li>
+</ul>
+</section>
+
+</main>
+</body>
+</html>
